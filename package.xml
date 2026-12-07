@@ -2,9 +2,9 @@
 <package format="3">
   <name>luci_third_party</name>
   <version>2.0.0</version>
-  <description>A packages to host all opensource contributions</description>
+  <description>A package to host all opensource contributions</description>
 
-  <maintainer email="shail@luci.com">christian</maintainer>
+  <maintainer email="rupak@luci.com">rupak</maintainer>
 
   <license>Apache License 2.0</license>
 
