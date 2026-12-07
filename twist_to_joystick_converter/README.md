@@ -163,7 +163,8 @@ ros2 launch twist_to_joystick_converter twist_to_joystick.launch.py params_file:
 To get the values for your chair, profile and speed setting:
 
 1. **Top speeds.** Read the maximum forward and reverse speed from the drive profile (the chair's
-   programmer or remote). Convert mph to m/s, and set `max_forward_speed` and `max_reverse_speed`. Check them by publishing a few joystick values straight to
+   programmer or remote). Convert mph to m/s, and set `max_forward_speed` and
+   `max_reverse_speed`. Check them by publishing a few joystick values straight to
    `luci/remote_joystick` and reading the chair display.
 2. **Turning.** Send `left_right` values to the same topic and time a turn against a mark on the
    floor. Find the lowest value that keeps the chair turning (`turn_dead_zone`) and the rate at

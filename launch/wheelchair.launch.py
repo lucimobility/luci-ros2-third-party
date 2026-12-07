@@ -21,8 +21,8 @@ def generate_launch_description():
         ip_launch_arg,
         publish_odom_tf_launch_arg,
 
-        # The node's argument parser rejects empty arguments, so there is one process with the
-        # --publish-odom-tf switch and one without, and the condition picks which one starts.
+        # One process starts the node with the --publish-odom-tf switch and the other starts it
+        # without, and the condition picks which one runs.
         ExecuteProcess(
             cmd=['ros2', 'run', 'luci_grpc_interface', 'grpc_interface_node', '-a', ip,
                  '--publish-odom-tf'],
@@ -40,8 +40,8 @@ def generate_launch_description():
 
         Node(
             package='luci_transforms',
-            executable='quickie_500m_tf_node',
-            name='quickie_500m_tf_node'
+            executable='luci_dev_kit_tf_node',
+            name='luci_dev_kit_tf_node'
         ),
 
         

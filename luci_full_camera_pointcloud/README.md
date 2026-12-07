@@ -39,12 +39,29 @@ luci/depth_rear_camera   ─┘                                       │
 
 | Topic | Frame | Description |
 | --- | --- | --- |
-| `luci/depth_combined_pointcloud` | `base_link` (configurable) | All three cameras, transformed and concatenated |
+| `luci/depth_combined_pointcloud` | `base_link` | All three cameras, transformed and concatenated |
+
+## Prerequisites
+
+- A ROS 2 workspace (or install) that provides `luci_messages`: the `ros-humble-luci-messages`
+  apt package, or the [luci-ros2-msgs](https://github.com/lucimobility/luci-ros2-msgs) repository.
+- The LUCI gRPC interface node must be running **with the `-f` flag**. The camera info this node
+  needs is published together with the IR frames, which the interface only streams when it is
+  started with `-f <rate>` (frames per second per camera). Without `-f` the depth images still
+  arrive, but the camera info never does, so the node keeps logging the waiting warning (see
+  Behavior) and publishes no cloud. For example, to stream at 5 fps per camera:
+
+  ```bash
+  ros2 run luci_grpc_interface grpc_interface_node -a <chair ip address> -f 5
+  ```
 
 ## Build
 
+From the repository root:
+
 ```bash
-colcon build --packages-select luci_full_camera_pointcloud
+colcon build --paths luci_full_camera_pointcloud
+source install/setup.bash
 ```
 
 ## Run
@@ -53,12 +70,32 @@ colcon build --packages-select luci_full_camera_pointcloud
 ros2 launch luci_full_camera_pointcloud luci_full_camera_pointcloud.launch.py
 ```
 
+## Behavior
+
+- **Waits for camera info.** Nothing is published until a `LuciCameraInfo` message has arrived for
+  all three cameras. While depth frames arrive but camera info has not, the node logs a warning
+  every 5 seconds saying which cameras it is still waiting for. If that warning never clears,
+  check that the interface node was started with `-f` (see Prerequisites).
+- **Camera info is latched.** Only the first valid message per camera is used (intrinsics and the
+  camera-to-`base_link` transform). Later messages are ignored, so restart the node after the
+  chair's camera calibration changes. A message with too few intrinsics, translation or rotation
+  values is rejected with an error and the node keeps waiting.
+- **Bad depth frames.** A depth image that is not `16UC1` (or `mono16`), or whose size does not
+  match its `step` and `height`, gives an empty cloud for that camera and an error (at most once
+  every 5 seconds). The other two cameras are still published.
+- **Invalid pixels.** A raw depth of `0` means no measurement. It is published as a NaN point, so
+  the cloud has `is_dense = false` and you need to filter NaNs before using it.
+- **Output layout.** The combined cloud is unorganized (`height = 1`), with XYZ `float32` fields.
+  Its stamp is the newest of the three input image stamps.
+
 ## Tuning
 
-These are compile-time constants at the top of `src/luci_full_camera_pointcloud.cpp`
+These are compile-time constants at the top of `src/luci_full_camera_pointcloud.cpp`. The node has
+no ROS parameters, so changing any of them means rebuilding.
 
 | Constant | Value | Meaning |
 | --- | --- | --- |
+| `COMBINED_FRAME_ID` | `"base_link"` | `frame_id` of the published cloud. |
 | `DEPTH_SCALE` | `0.0001` | Meters per raw depth count (i.e. each unit in the 16-bit depth image is 0.1mm). |
 | `SYNC_SLOP_SECONDS` | `0.05` | Max allowed `header.stamp` spread between the three depth frames for `ApproximateTime` to consider them a match. |
 | `SYNC_QUEUE_SIZE` | `5` | Depth-frame history kept per camera by the `message_filters::Synchronizer` while it searches for a match. |

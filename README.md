@@ -40,7 +40,7 @@ Python (`ament_python`) package.
 
 ## Contributing to existing LUCI Packages
 
-If there are bugs or feature you would like to see addressed / added to existing LUCI ROS2 packages, please setup an issue in the [luci-ros2-sdk repo](https://github.com/lucimobility/luci-ros2-sdk). As the individual package's code is kept private LUCI will use the public SDK issues tracker as a method of improving existing packages in future releases.
+If there are bugs or feature you would like to see addressed / added to existing LUCI ROS2 packages, please open an issue in the [luci-ros2-sdk repo](https://github.com/lucimobility/luci-ros2-sdk).
 
 ## Example and general use based changes
 
@@ -90,7 +90,7 @@ How to get your contributions merged smoothly and quickly.
 
 ## Building
 
-In order to build and develop this package users can use the LUCI provided development docker image that comes pre installed with ROS2 and all supporting dev tools. To get this image run `docker run -d -it -p 8765:8765 ghcr.io/lucimobility/luci-sdk-development-image:latest`. This will get the lates development image provided from the GitHub Container Registry. This image is updated at minimum every major release of the SDK.
+In order to build and develop this package users can use the LUCI provided development docker image that comes pre installed with ROS2 and all supporting dev tools. To get this image run `docker run -d -it -p 8765:8765 ghcr.io/lucimobility/luci-sdk-development-image:latest`. This will get the latest development image provided from the GitHub Container Registry. This image is updated at minimum every major release of the SDK.
 
 Once running the development image run the following steps inside of the container to build the third_party package.
 
@@ -103,11 +103,15 @@ At this point any node should be available to your system through a `ros2 run` c
 
 The repo also contains stand-alone packages in subdirectories, such as `luci_full_camera_pointcloud` and `twist_to_joystick_converter`. The `colcon build` above only builds the root `luci_third_party` package, because colcon does not look for packages inside a directory that is already a package. To build one of the stand-alone packages, point colcon at it, for example `colcon build --paths twist_to_joystick_converter`. Each has its own README.
 
-**NOTE: Theres is also a provided `build-package.sh` script that can be used to build the ROS package and an installable `.deb` file. This is what the LUCI team uses for its automatic deployments. The `.deb` is generated for the root `luci_third_party` package only; the stand-alone packages above are built from source.**
+**NOTE: There is also a provided `build-package.sh` script that can be used to build the ROS package and an installable `.deb` file. This is what the LUCI team uses for its automatic deployments. The `.deb` is generated for the root `luci_third_party` package only; the stand-alone packages above are built from source.**
 
-**Please be aware that the `deploy-package.sh` and the `sign-package.sh` scripts are NOT to be ran by anyone outside of the LUCI company. They will fail if ran by anyone without proper credentials and are only for the automated release process used by LUCI.**
+**Please be aware that the `sign-package.sh` script is NOT to be run by anyone outside of the LUCI company. It will fail if run by anyone without proper credentials and is only for the automated release process used by LUCI.**
 
 ## Releasing new version (FOR LUCI EMPLOYEES ONLY)
+
+This release process covers the root `luci_third_party` package only. The stand-alone packages
+(`luci_full_camera_pointcloud`, `twist_to_joystick_converter`) have their own `package.xml`
+versions, which are not part of it, and are built from source.
 
 When a new version of this package is ready to be released there are a couple steps to follow. It is important to note that most of the process is automated for convenience and the process should be just a couple of button clicks.
 
