@@ -2,7 +2,7 @@
 
 This page covers the root `luci_third_party` package and its two launch files, then summarizes the
 stand-alone packages in this repo. Each of those has its own README, linked from the
-[root README](../README.md).
+[root README](https://github.com/lucimobility/luci-ros2-third-party/blob/main/README.md).
 
 ## Prerequisites
 
