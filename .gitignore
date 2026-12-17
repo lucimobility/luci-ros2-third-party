@@ -11,6 +11,14 @@ debian/
 *.o
 *.so
 
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Packages built by build-package.sh (the stray .ddeb debug-symbols file stays in the repo root)
+*.deb
+*.ddeb
+
 # Editor/IDE
 .vscode/
 .idea/
