@@ -55,7 +55,18 @@ luci/depth_rear_camera   ─┘                                       │
   ros2 run luci_grpc_interface grpc_interface_node -a <chair ip address> -f 5
   ```
 
-## Build
+## Install
+
+The package is published to the LUCI apt repository and is already installed in the LUCI SDK Docker image:
+
+```bash
+sudo apt install ros-humble-luci-full-camera-pointcloud
+```
+
+To change the package for your own use, build your copy in your own workspace as described under
+[Customizing a package](../README.md#customizing-a-package). It takes precedence over the installed one.
+
+## Build from source
 
 From the repository root:
 

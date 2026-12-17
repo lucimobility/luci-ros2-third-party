@@ -171,7 +171,19 @@ To get the values for your chair, profile and speed setting:
    100 (`max_turn_rate`). Check a few values in between.
 3. **Test with a rider if the chair will carry one**, because the response can change with load.
 
-## Build
+## Install
+
+The package is published to the LUCI apt repository and is already installed in the LUCI SDK Docker image:
+
+```bash
+sudo apt install ros-humble-twist-to-joystick-converter
+```
+
+To use your own calibration or change the node, build your copy in your own workspace as described
+under [Customizing a package](../README.md#customizing-a-package). It takes precedence over the
+installed one.
+
+## Build from source
 
 From the repository root (see the root [README](../README.md#building) for why `--paths` is needed):
 

@@ -1,7 +1,8 @@
 # luci_third_party
 
-This page covers the root `luci_third_party` package and its two launch files. The other packages
-in this repo have their own READMEs, linked from the [root README](../README.md).
+This page covers the root `luci_third_party` package and its two launch files, then summarizes the
+stand-alone packages in this repo. Each of those has its own README, linked from the
+[root README](../README.md).
 
 ## Prerequisites
 
@@ -52,3 +53,60 @@ Launches:
 - The robot state publisher, which publishes the description of the robot.
 - rviz2, using the rviz config to show the robot description topic. The `rviz_config_file` launch
   argument sets the config file, and defaults to the installed `config/luci_view.rviz`.
+
+## Stand-alone packages
+
+This repo also holds two packages that are installed and run separately from `luci_third_party`.
+They are published to the LUCI apt repository and are already installed in the LUCI SDK Docker
+image. Both need `luci_messages` and the LUCI gRPC interface node running.
+
+```bash
+sudo apt install ros-humble-luci-full-camera-pointcloud ros-humble-twist-to-joystick-converter
+```
+
+### luci_full_camera_pointcloud
+
+Combines the depth images from the chair's left, right and rear cameras into one point cloud in the
+`base_link` frame, published on `luci/depth_combined_pointcloud`. The gRPC interface node must be
+started with `-f <rate>`, or the camera information it needs is never published.
+
+```bash
+ros2 launch luci_full_camera_pointcloud luci_full_camera_pointcloud.launch.py
+```
+
+See the [package README](https://github.com/lucimobility/luci-ros2-third-party/tree/main/luci_full_camera_pointcloud)
+for the topics, behaviour and known limitations.
+
+### twist_to_joystick_converter
+
+Converts `cmd_vel` (`geometry_msgs/Twist`) into LUCI joystick commands on `luci/remote_joystick`, so
+navigation stacks and teleop tools can drive the chair.
+
+```bash
+ros2 launch twist_to_joystick_converter twist_to_joystick.launch.py
+```
+
+This node drives a real wheelchair, so read the
+[package README](https://github.com/lucimobility/luci-ros2-third-party/tree/main/twist_to_joystick_converter)
+before using it:
+
+- The default calibration is for the Quickie Q500M, drive profile 3, speed setting 3. For any other
+  chair, profile or speed setting, measure your own and pass it with the `params_file` launch argument.
+- The node does not activate remote control. Activate and remove the input source yourself with the
+  gRPC interface services, matching the node's `input_source` parameter.
+- While autonomous remote control is active the chair's physical joystick is disabled. Remove the
+  input source when you are done.
+
+## Customizing a stand-alone package
+
+To change one of the stand-alone packages, build your copy in your own workspace and source it after
+the ROS installation. It takes precedence over the installed package of the same name, so you do not
+need to uninstall or rename anything:
+
+```bash
+colcon build --symlink-install --paths <path to your copy of the package>
+source install/setup.bash
+```
+
+Source `install/setup.bash` in every new terminal. In Docker, keep your workspace on a mounted
+volume, because edits made inside a container are lost when it is removed.

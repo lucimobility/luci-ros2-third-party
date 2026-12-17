@@ -101,17 +101,43 @@ Once running the development image run the following steps inside of the contain
 
 At this point any node should be available to your system through a `ros2 run` command.
 
-The repo also contains stand-alone packages in subdirectories, such as `luci_full_camera_pointcloud` and `twist_to_joystick_converter`. The `colcon build` above only builds the root `luci_third_party` package, because colcon does not look for packages inside a directory that is already a package. To build one of the stand-alone packages, point colcon at it, for example `colcon build --paths twist_to_joystick_converter`. Each has its own README.
+The repo also contains stand-alone packages in subdirectories: `luci_full_camera_pointcloud` and `twist_to_joystick_converter`. The `colcon build` above only builds the root `luci_third_party` package, because colcon does not look for packages inside a directory that is already a package. To build one of the stand-alone packages, point colcon at it, for example `colcon build --paths twist_to_joystick_converter`. Each has its own README.
 
-**NOTE: There is also a provided `build-package.sh` script that can be used to build the ROS package and an installable `.deb` file. This is what the LUCI team uses for its automatic deployments. The `.deb` is generated for the root `luci_third_party` package only; the stand-alone packages above are built from source.**
+### Installing from apt
+
+You do not need to build from source to use the stand-alone packages. They are published to the LUCI apt repository and are already installed in the LUCI SDK Docker image:
+
+```bash
+sudo apt install ros-humble-luci-full-camera-pointcloud ros-humble-twist-to-joystick-converter
+```
+
+### Customizing a package
+
+To change one of the stand-alone packages for your own use, you do not need to uninstall the apt package or rename yours. Copy or fork the package into your own workspace and build it there:
+
+```bash
+colcon build --symlink-install --paths <path to your copy of the package>
+source install/setup.bash
+```
+
+Source your workspace after the ROS installation. ROS 2 uses the copy from your workspace ahead of the installed one with the same name, so `ros2 run` and `ros2 launch` pick up your changes. A few things to know:
+
+- Source `install/setup.bash` in every new terminal, or the installed version runs instead.
+- In Docker, keep your workspace on a mounted volume (for example `-v ~/ros2_ws:/root/ros2_ws`). Edits made inside a container are lost when it is removed.
+- The image pins `luci_messages` and the other LUCI packages to the SDK release's versions, so your copy builds against those.
+
+**NOTE: There is also a provided `build-package.sh` script that can be used to build the ROS packages and installable `.deb` files. This is what the LUCI team uses for its automatic deployments. It generates one `.deb` for the root `luci_third_party` package and one for each stand-alone package.**
 
 **Please be aware that the `sign-package.sh` script is NOT to be run by anyone outside of the LUCI company. It will fail if run by anyone without proper credentials and is only for the automated release process used by LUCI.**
 
 ## Releasing new version (FOR LUCI EMPLOYEES ONLY)
 
-This release process covers the root `luci_third_party` package only. The stand-alone packages
+This release process versions the root `luci_third_party` package. The stand-alone packages
 (`luci_full_camera_pointcloud`, `twist_to_joystick_converter`) have their own `package.xml`
-versions, which are not part of it, and are built from source.
+versions, which are not changed by it. A release builds and publishes a `.deb` for each of the
+three packages, so a stand-alone package's changes reach apt only when this package is released.
+Bump a stand-alone package's own `<version>` (and its `setup.py` version, for
+`twist_to_joystick_converter`) in the same PR as its changes.
 
 When a new version of this package is ready to be released there are a couple steps to follow. It is important to note that most of the process is automated for convenience and the process should be just a couple of button clicks.
 
@@ -123,7 +149,7 @@ When a new version of this package is ready to be released there are a couple st
     - LUCI follows [semver](https://semver.org/) style versioning so MAJOR.MINOR.PATCH versions are expected.
     - It is okay to not put out versions until multiple changes have happened to the code.
 2. Once the version increment is merged you simply need to create an official release in github. Make sure you make the release version the same as what is now in `package.xml`. We have chosen to keep github release and package version in sync.
-    - This should trigger an action to auto run called `Create and Sign Package` which you can monitor in the github actions panel. This should grab the released code, build it, make an installable .deb file, GPG sign it and publish it to the LUCI apt repository.
+    - This should trigger an action to auto run called `Create and Sign Package` which you can monitor in the github actions panel. This should grab the released code, build it, make an installable .deb file for each package (`luci_third_party`, `luci_full_camera_pointcloud` and `twist_to_joystick_converter`), GPG sign them and publish them to the LUCI apt repository.
 
 If everything went smoothly congratulations the new package will be released and publicly distributable.
 
